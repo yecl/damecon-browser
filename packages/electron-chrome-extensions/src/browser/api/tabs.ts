@@ -117,6 +117,11 @@ export class TabsAPI {
       width,
       windowId: win ? win.id : -1,
     }
+    // Not in chrome.tabs.Tab: lets the browser UI disable its back/forward buttons
+    Object.assign(details, {
+      canGoBack: tab.navigationHistory.canGoBack(),
+      canGoForward: tab.navigationHistory.canGoForward(),
+    })
 
     if (typeof this.ctx.store.impl.assignTabDetails === 'function') {
       this.ctx.store.impl.assignTabDetails(details, tab)
@@ -379,7 +384,7 @@ export class TabsAPI {
 
     const details = this.createTabDetails(tab)
 
-    const compareProps: (keyof chrome.tabs.Tab)[] = [
+    const compareProps = [
       'audible',
       'autoDiscardable',
       'discarded',
@@ -390,7 +395,9 @@ export class TabsAPI {
       'status',
       'title',
       'url',
-    ]
+      'canGoBack',
+      'canGoForward',
+    ] as (keyof chrome.tabs.Tab)[]
 
     let didUpdate = false
     const changeInfo: chrome.tabs.TabChangeInfo = {}

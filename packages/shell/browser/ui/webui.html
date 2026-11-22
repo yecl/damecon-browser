@@ -16,8 +16,8 @@
           <div id="tabstrip">
             <!-- always shown, so switching tabs never moves the strip around -->
             <div class="strip-group nav-controls">
-              <button id="goback" type="button" class="control" title="go back" data-bind="click: browserActionGoBack"><i class="lucide lucide-arrow-left"></i></button>
-              <button id="goforward" type="button" class="control" title="go forward" data-bind="click: browserActionGoForward"><i class="lucide lucide-arrow-right"></i></button>
+              <button id="goback" type="button" class="control" title="go back" data-bind="click: browserActionGoBack, enable: activeTab()?.canGoBack"><i class="lucide lucide-arrow-left"></i></button>
+              <button id="goforward" type="button" class="control" title="go forward" data-bind="click: browserActionGoForward, enable: activeTab()?.canGoForward"><i class="lucide lucide-arrow-right"></i></button>
               <button id="reload" type="button" class="control" title="reload" data-bind="click: browserActionReload"><i class="lucide lucide-rotate-cw"></i></button>
             </div>
             <div class="tab-groove">
