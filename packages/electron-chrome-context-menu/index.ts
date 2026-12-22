@@ -16,6 +16,7 @@ const LABELS = {
   back: 'Back',
   forward: 'Forward',
   reload: 'Reload',
+  forceReload: 'Force Reload',
   inspect: 'Inspect',
   addToDictionary: 'Add to dictionary',
   exitFullScreen: 'Exit full screen',
@@ -288,6 +289,10 @@ saveImage()`
     append({
       label: labels.reload,
       click: () => webContents.reload(),
+    })
+    append({
+      label: labels.forceReload,
+      click: () => webContents.reloadIgnoringCache(),
     })
     appendSeparator()
   }
