@@ -291,6 +291,7 @@ let webuiUrl
 
 let kc3ExtensionId
 let kc3StartPageUrl
+const KANCOLLE_PAGE_URL = 'https://play.games.dmm.com/game/kancolle'
 let DMMPageUrl
 let newTabUrl
 let searchUrl
@@ -934,6 +935,8 @@ class Browser extends EventEmitter {
         case 'clear-cache':
           await this.session.clearCache()
           console.log('Cache cleared.')
+          // an open game page keeps what it already loaded until it's reloaded
+          result = { gameTabs: this.gameTabs().length }
           break
         case 'start-find-in-page':
           this.startFindInPage(data.tabId, data.searchInput, data.forward)
@@ -1861,6 +1864,15 @@ class Browser extends EventEmitter {
     })
   }
 
+  // tabs showing the game: DMM's game page or KC3Kai's
+  gameTabs() {
+    const isGame = (url) =>
+      url.startsWith(KANCOLLE_PAGE_URL) || (kc3StartPageUrl && url.startsWith(kc3StartPageUrl))
+    return this.windows
+      .flatMap((w) => w.tabs.tabList)
+      .filter((tab) => isGame(tab.webContents.getURL()))
+  }
+
   // the proxy the game servers are reached through, if any: KCCP while it is on, otherwise the one on
   // the Proxy page
   gameProxy() {
@@ -2176,7 +2188,7 @@ class Browser extends EventEmitter {
 
     kc3StartPageUrl = 'chrome-extension://' + kc3ExtensionId + '/pages/game/direct.html'
     //DMMPageUrl = 'https://www.dmm.com/netgame/social/-/gadgets/=/app_id=854854/'
-    DMMPageUrl = 'https://play.games.dmm.com/game/kancolle'
+    DMMPageUrl = KANCOLLE_PAGE_URL
     confirmCloseUrls = [DMMPageUrl]
     let startTab
 

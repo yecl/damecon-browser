@@ -210,7 +210,14 @@
           <span>Clear old app files on update</span>
         </label>
         <div class="dm-tools mt-2 mb-0">
-          <button type="button" class="btn btn-outline-secondary btn-sm" data-bind="click: clearSessionCache"><i class="fa-solid fa-broom"></i> Clear browser cache</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bind="click: clearSessionCache, disable: cacheState() === 'clearing'"><i class="fa-solid" data-bind="css: cacheState() === 'clearing' ? 'fa-spinner fa-spin' : 'fa-broom'"></i> Clear browser cache</button>
+        </div>
+        <!-- ko if: cacheState() === 'cleared' -->
+        <div class="text-success small mt-1" data-bind="visible: cacheGameTabs() > 0">Cleared. Reload the game to apply.</div>
+        <div class="text-success small mt-1" data-bind="visible: cacheGameTabs() === 0">Cleared. Applies the next time you open the game.</div>
+        <!-- /ko -->
+        <div class="text-danger small mt-1" data-bind="visible: cacheState() === 'failed'">
+          Couldn't clear the cache: <span translate="no" data-bind="text: cacheError"></span>
         </div>
       </div>
       <!-- /ko -->

@@ -1,5 +1,9 @@
 const SETTINGS_PAGE_REQUEST = 'damecon-settings-page'
 
+// an error from sendToMain, without Electron's "Error invoking remote method '…': Error: "
+const remoteError = (error) =>
+  String(error.message || error).replace(/^Error invoking remote method[^:]*: (Error: )?/, '')
+
 class Settings {
   configPages = [
     {
@@ -52,6 +56,10 @@ class Settings {
   kc3IsUpdating = ko.observable(false)
   kc3UpdateError = ko.observable('')
   proxySaved = ko.observable(false)
+  // '', 'clearing', 'cleared' or 'failed'
+  cacheState = ko.observable('')
+  cacheGameTabs = ko.observable(0)
+  cacheError = ko.observable('')
   kc3UpdatingChannel = ko.observable('')
   canSetKc3Channel = ko.computed(() => !this.kc3IsUpdating(), this)
   canUpdateKc3 = ko.observable(true)
@@ -147,12 +155,7 @@ class Settings {
       if (result?.loaded !== undefined) this.kccp(result)
       return result
     } catch (error) {
-      this.kccpError(
-        String(error.message || error).replace(
-          /^Error invoking remote method[^:]*: (Error: )?/,
-          '',
-        ),
-      )
+      this.kccpError(remoteError(error))
     }
   }
 
@@ -169,12 +172,7 @@ class Settings {
         action === 'list' ? result : await sendToMain('extensions', { action: 'list' }),
       )
     } catch (error) {
-      this.extensionsError(
-        String(error.message || error).replace(
-          /^Error invoking remote method[^:]*: (Error: )?/,
-          '',
-        ),
-      )
+      this.extensionsError(remoteError(error))
     }
   }
   extensionSetEnabled = (ext, event) =>
@@ -196,8 +194,16 @@ class Settings {
     return await ipc.send('webui-message', { type, data })
   }*/
 
-  async clearSessionCache() {
-    await sendToMain('clear-cache')
+  clearSessionCache = async () => {
+    this.cacheState('clearing')
+    try {
+      const { gameTabs } = await sendToMain('clear-cache')
+      this.cacheGameTabs(gameTabs)
+      this.cacheState('cleared')
+    } catch (error) {
+      this.cacheError(remoteError(error))
+      this.cacheState('failed')
+    }
   }
 
   convertPropertiesToObservables(baseObj, opts) {
@@ -576,6 +582,10 @@ class Settings {
     await this.prepConfigProperties()
     i18n.setLanguage(this.config.app.language())
     this.config.app.language.subscribe((language) => i18n.setLanguage(language))
+    // what clearing the cache said is stale once the player moves on
+    const forgetCache = () => this.cacheState() !== 'clearing' && this.cacheState('')
+    this.appTab.subscribe(forgetCache)
+    this.selectedConfigPage.subscribe(forgetCache)
     console.log('done prepping config', this.config)
     this.settingsInitialized(true)
     // another page (the error page) can ask for one of these pages, through localStorage since the
